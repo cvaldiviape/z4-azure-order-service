@@ -68,11 +68,7 @@ public class PurchaseSagaServiceImpl implements PurchaseSagaService {
         this.inboxEventService.register(event, sourceTopic);
     }
 
-    private EventStrategy<EventTypeEnum, PurchaseSagaContextDto> resolveStrategy(
-            EventStrategyRegistry<EventTypeEnum, PurchaseSagaContextDto> strategyRegistry,
-            String eventType,
-            String sourceTopic
-    ) {
+    private EventStrategy<EventTypeEnum, PurchaseSagaContextDto> resolveStrategy(EventStrategyRegistry<EventTypeEnum, PurchaseSagaContextDto> strategyRegistry, String eventType, String sourceTopic) {
         return EventTypeEnum.fromValue(eventType)
                 .map(strategyRegistry::find)
                 .orElseThrow(() -> new NonRetryableKafkaException(

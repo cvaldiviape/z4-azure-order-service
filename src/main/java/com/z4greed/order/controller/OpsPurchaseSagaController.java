@@ -31,10 +31,7 @@ public class OpsPurchaseSagaController {
     // Ejemplos: GET /ops/purchase-sagas?status=STARTED,IN_PROGRESS&page=0&size=20
     //           GET /ops/purchase-sagas?status=COMPLETED&orderStatus=CANCELLED (compras compensadas)
     @GetMapping
-    public ResponseDto<PageResponseDto<PurchaseSagaSummaryDto>> search(
-            @RequestParam(name = "status", required = false) List<SagaStatusEnum> statuses,
-            @RequestParam(name = "orderStatus", required = false) List<OrderStatusEnum> orderStatuses,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+    public ResponseDto<PageResponseDto<PurchaseSagaSummaryDto>> search(@RequestParam(name = "status", required = false) List<SagaStatusEnum> statuses, @RequestParam(name = "orderStatus", required = false) List<OrderStatusEnum> orderStatuses, @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseDto.<PageResponseDto<PurchaseSagaSummaryDto>>builder()
                 .code("PURCHASE_SAGAS_FOUND")
                 .statusCode(HttpStatus.OK.value())

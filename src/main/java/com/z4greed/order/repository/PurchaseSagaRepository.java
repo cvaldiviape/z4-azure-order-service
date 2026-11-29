@@ -21,7 +21,5 @@ public interface PurchaseSagaRepository extends JpaRepository<PurchaseSagaEntity
             LIMIT :batchSize
             FOR UPDATE SKIP LOCKED
             """, nativeQuery = true)
-    List<PurchaseSagaEntity> findStaleForUpdate(
-            @Param("cutoff") LocalDateTime cutoff,
-            @Param("batchSize") int batchSize);
+    List<PurchaseSagaEntity> findStaleForUpdate(@Param("cutoff") LocalDateTime cutoff, @Param("batchSize") int batchSize);
 }

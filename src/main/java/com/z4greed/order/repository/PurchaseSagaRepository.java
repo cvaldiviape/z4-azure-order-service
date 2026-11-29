@@ -3,6 +3,7 @@ package com.z4greed.order.repository;
 import com.z4greed.order.entity.PurchaseSagaEntity;
 import com.z4greed.order.enums.SagaStatusEnum;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -14,7 +15,7 @@ import org.springframework.data.repository.query.Param;
 public interface PurchaseSagaRepository extends JpaRepository<PurchaseSagaEntity, Long> {
     Optional<PurchaseSagaEntity> findByOrderId(Long orderId);
 
-    Page<PurchaseSagaEntity> findByStatus(SagaStatusEnum status, Pageable pageable);
+    Page<PurchaseSagaEntity> findByStatusIn(Collection<SagaStatusEnum> statuses, Pageable pageable);
 
     @Query(value = """
             SELECT *

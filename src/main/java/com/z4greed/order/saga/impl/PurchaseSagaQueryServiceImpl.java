@@ -31,13 +31,16 @@ public class PurchaseSagaQueryServiceImpl implements PurchaseSagaQueryService {
         this.purchaseSagaHistoryRepository = purchaseSagaHistoryRepository;
     }
 
-    // Sin status devuelve todas las Sagas; con status filtra (ej. TIMED_OUT para ver las detenidas).
+    // Sin estados devuelve todas las Sagas; con uno o varios filtra (ej. STARTED y IN_PROGRESS para las que siguen en curso).
     @Override
-    public PageResponseDto<PurchaseSagaSummaryDto> search(SagaStatusEnum status, Pageable pageable) {
-        Page<PurchaseSagaEntity> sagas = status == null
+    public PageResponseDto<PurchaseSagaSummaryDto> search(List<SagaStatusEnum> statuses, Pageable pageable) {
+        boolean withoutFilter = statuses == null || statuses.isEmpty();
+        Page<PurchaseSagaEntity> sagas = withoutFilter
                 ? this.purchaseSagaRepository.findAll(pageable)
-                : this.purchaseSagaRepository.findByStatus(status, pageable);
-        return PageResponseDto.from(sagas.map(PurchaseSagaSummaryDto::from));
+                : this.purchaseSagaRepository.findByStatusIn(statuses, pageable);
+        Page<PurchaseSagaSummaryDto> summaries = sagas.map(PurchaseSagaSummaryDto::from);
+
+        return PageResponseDto.from(summaries);
     }
 
     @Override

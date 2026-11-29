@@ -6,6 +6,7 @@ import com.z4greed.order.dto.PurchaseSagaSummaryDto;
 import com.z4greed.shared.core.dto.ResponseDto;
 import com.z4greed.order.enums.SagaStatusEnum;
 import com.z4greed.order.saga.PurchaseSagaQueryService;
+import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -26,16 +27,16 @@ public class OpsPurchaseSagaController {
         this.purchaseSagaQueryService = purchaseSagaQueryService;
     }
 
-    // Ejemplo: GET /ops/purchase-sagas?status=TIMED_OUT&page=0&size=20
+    // Ejemplo: GET /ops/purchase-sagas?status=STARTED,IN_PROGRESS&page=0&size=20
     @GetMapping
     public ResponseDto<PageResponseDto<PurchaseSagaSummaryDto>> search(
-            @RequestParam(required = false) SagaStatusEnum status,
+            @RequestParam(name = "status", required = false) List<SagaStatusEnum> statuses,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseDto.<PageResponseDto<PurchaseSagaSummaryDto>>builder()
                 .code("PURCHASE_SAGAS_FOUND")
                 .statusCode(HttpStatus.OK.value())
                 .message("Purchase sagas retrieved successfully")
-                .data(this.purchaseSagaQueryService.search(status, pageable))
+                .data(this.purchaseSagaQueryService.search(statuses, pageable))
                 .build();
     }
 

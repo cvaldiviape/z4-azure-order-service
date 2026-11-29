@@ -6,14 +6,17 @@ import com.z4greed.order.dto.PurchaseSagaHistoryDto;
 import com.z4greed.order.dto.PurchaseSagaSummaryDto;
 import com.z4greed.order.entity.PurchaseSagaEntity;
 import com.z4greed.order.enums.ErrorCodeEnum;
+import com.z4greed.order.enums.OrderStatusEnum;
 import com.z4greed.order.enums.SagaStatusEnum;
 import com.z4greed.shared.core.exception.BusinessException;
 import com.z4greed.order.repository.PurchaseSagaHistoryRepository;
 import com.z4greed.order.repository.PurchaseSagaRepository;
+import com.z4greed.order.repository.PurchaseSagaSpecifications;
 import com.z4greed.order.saga.PurchaseSagaQueryService;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,13 +34,12 @@ public class PurchaseSagaQueryServiceImpl implements PurchaseSagaQueryService {
         this.purchaseSagaHistoryRepository = purchaseSagaHistoryRepository;
     }
 
-    // Sin estados devuelve todas las Sagas; con uno o varios filtra (ej. STARTED y IN_PROGRESS para las que siguen en curso).
+    // Sin estados devuelve todas las Sagas. Con estados de la Saga y/o del pedido filtra por ambos
+    // (ej. COMPLETED + CANCELLED para las compras que terminaron compensadas).
     @Override
-    public PageResponseDto<PurchaseSagaSummaryDto> search(List<SagaStatusEnum> statuses, Pageable pageable) {
-        boolean withoutFilter = statuses == null || statuses.isEmpty();
-        Page<PurchaseSagaEntity> sagas = withoutFilter
-                ? this.purchaseSagaRepository.findAll(pageable)
-                : this.purchaseSagaRepository.findByStatusIn(statuses, pageable);
+    public PageResponseDto<PurchaseSagaSummaryDto> search(List<SagaStatusEnum> statuses, List<OrderStatusEnum> orderStatuses, Pageable pageable) {
+        Specification<PurchaseSagaEntity> specification = PurchaseSagaSpecifications.matching(statuses, orderStatuses);
+        Page<PurchaseSagaEntity> sagas = this.purchaseSagaRepository.findAll(specification, pageable);
         Page<PurchaseSagaSummaryDto> summaries = sagas.map(PurchaseSagaSummaryDto::from);
 
         return PageResponseDto.from(summaries);

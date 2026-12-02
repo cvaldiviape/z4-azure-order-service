@@ -48,8 +48,9 @@ public class PurchaseSagaStateManager {
     }
 
     private void updateSaga(PurchaseSagaEntity purchaseSagaEntity, SagaStatusEnum sagaStatusEnum, EventTypeEnum eventTypeEnum, String eventId, String errorMessage, LocalDateTime updatedAt) {
+        String currentStep = eventTypeEnum.getValue();
         purchaseSagaEntity.setStatus(sagaStatusEnum);
-        purchaseSagaEntity.setCurrentStep(eventTypeEnum.getValue());
+        purchaseSagaEntity.setCurrentStep(currentStep);
         purchaseSagaEntity.setLastEventId(eventId);
         purchaseSagaEntity.setErrorMessage(errorMessage);
         purchaseSagaEntity.setUpdatedAt(updatedAt);

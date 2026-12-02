@@ -55,6 +55,7 @@ public class PurchaseSagaQueryServiceImpl implements PurchaseSagaQueryService {
                 .map(PurchaseSagaHistoryDto::from)
                 .toList();
 
-        return new PurchaseSagaDetailDto(PurchaseSagaSummaryDto.from(purchaseSagaEntity), timeline);
+        PurchaseSagaSummaryDto saga = PurchaseSagaSummaryDto.from(purchaseSagaEntity);
+        return new PurchaseSagaDetailDto(saga, timeline);
     }
 }

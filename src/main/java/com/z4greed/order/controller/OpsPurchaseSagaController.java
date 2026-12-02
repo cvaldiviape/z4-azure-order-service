@@ -32,21 +32,25 @@ public class OpsPurchaseSagaController {
     //           GET /ops/purchase-sagas?status=COMPLETED&orderStatus=CANCELLED (compras compensadas)
     @GetMapping
     public ResponseDto<PageResponseDto<PurchaseSagaSummaryDto>> search(@RequestParam(name = "status", required = false) List<SagaStatusEnum> statuses, @RequestParam(name = "orderStatus", required = false) List<OrderStatusEnum> orderStatuses, @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        PageResponseDto<PurchaseSagaSummaryDto> page = this.purchaseSagaQueryService.search(statuses, orderStatuses, pageable);
+
         return ResponseDto.<PageResponseDto<PurchaseSagaSummaryDto>>builder()
                 .code("PURCHASE_SAGAS_FOUND")
                 .statusCode(HttpStatus.OK.value())
                 .message("Purchase sagas retrieved successfully")
-                .data(this.purchaseSagaQueryService.search(statuses, orderStatuses, pageable))
+                .data(page)
                 .build();
     }
 
     @GetMapping("/{orderId}")
     public ResponseDto<PurchaseSagaDetailDto> getByOrderId(@PathVariable Long orderId) {
+        PurchaseSagaDetailDto purchaseSagaDetailDto = this.purchaseSagaQueryService.getByOrderId(orderId);
+
         return ResponseDto.<PurchaseSagaDetailDto>builder()
                 .code("PURCHASE_SAGA_FOUND")
                 .statusCode(HttpStatus.OK.value())
                 .message("Purchase saga retrieved successfully")
-                .data(this.purchaseSagaQueryService.getByOrderId(orderId))
+                .data(purchaseSagaDetailDto)
                 .build();
     }
 }

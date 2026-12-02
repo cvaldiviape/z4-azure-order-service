@@ -21,7 +21,8 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseDto<OrderResponseDto> create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateOrderRequestDto requestDto) {
-        Long customerId = Long.valueOf(jwt.getSubject());
+        String subject = jwt.getSubject();
+        Long customerId = Long.valueOf(subject);
         OrderResponseDto orderResponseDto = this.orderService.create(customerId, requestDto);
 
         return ResponseDto.<OrderResponseDto>builder()
@@ -34,7 +35,8 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public ResponseDto<OrderResponseDto> get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        Long customerId = Long.valueOf(jwt.getSubject());
+        String subject = jwt.getSubject();
+        Long customerId = Long.valueOf(subject);
         OrderResponseDto orderResponseDto = this.orderService.get(id, customerId);
 
         return ResponseDto.<OrderResponseDto>builder()

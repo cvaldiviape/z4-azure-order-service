@@ -63,8 +63,10 @@ public class OrderServiceImpl implements OrderService {
         OrderEntity orderEntity = this.createOrder(customerId, requestDto);
         IntegrationEventDto orderCreatedEvent = this.orderEventFactory.build(EventTypeEnum.ORDER_CREATED, orderEntity);
 
+        List<ItemRequestDto> listItems = requestDto.listItems();
+
         this.startPurchaseSaga(orderEntity, orderCreatedEvent);
-        this.requestStockReservation(orderEntity, orderCreatedEvent, requestDto.listItems());
+        this.requestStockReservation(orderEntity, orderCreatedEvent, listItems);
 
         return this.orderMapper.toDto(orderEntity);
     }
@@ -116,7 +118,10 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private BigDecimal calculateSubtotal(ItemRequestDto item) {
-        return item.unitPrice().multiply(BigDecimal.valueOf(item.quantity()));
+        BigDecimal unitPrice = item.unitPrice();
+        Integer quantity = item.quantity();
+        BigDecimal quantityValue = BigDecimal.valueOf(quantity);
+        return unitPrice.multiply(quantityValue);
     }
 
     private void startPurchaseSaga(OrderEntity orderEntity, IntegrationEventDto orderCreatedEvent) {

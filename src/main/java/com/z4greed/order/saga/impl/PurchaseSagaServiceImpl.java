@@ -59,24 +59,28 @@ public class PurchaseSagaServiceImpl implements PurchaseSagaService {
     private void handle(String rawEvent, String sourceTopic, EventStrategyRegistry<EventTypeEnum, PurchaseSagaContextDto> strategyRegistry) {
         IntegrationEventDto event = this.integrationEventReader.read(rawEvent);
 
-        if (this.inboxEventService.wasAlreadyProcessed(event.eventId())) {
+        String eventId = event.eventId();
+        boolean alreadyProcessed = this.inboxEventService.wasAlreadyProcessed(eventId);
+        if (alreadyProcessed) {
             return;
         }
 
-        EventStrategy<EventTypeEnum, PurchaseSagaContextDto> eventStrategy = this.resolveStrategy(strategyRegistry, event.eventType(), sourceTopic);
-        eventStrategy.execute(this.loadSagaContext(event));
+        String eventType = event.eventType();
+        EventStrategy<EventTypeEnum, PurchaseSagaContextDto> eventStrategy = this.resolveStrategy(strategyRegistry, eventType, sourceTopic);
+        PurchaseSagaContextDto sagaContext = this.loadSagaContext(event);
+        eventStrategy.execute(sagaContext);
         this.inboxEventService.register(event, sourceTopic);
     }
 
     private EventStrategy<EventTypeEnum, PurchaseSagaContextDto> resolveStrategy(EventStrategyRegistry<EventTypeEnum, PurchaseSagaContextDto> strategyRegistry, String eventType, String sourceTopic) {
         return EventTypeEnum.fromValue(eventType)
                 .map(strategyRegistry::find)
-                .orElseThrow(() -> new NonRetryableKafkaException(
-                        "Event type " + eventType + " is not supported by " + sourceTopic, null));
+                .orElseThrow(() -> new NonRetryableKafkaException("Event type " + eventType + " is not supported by " + sourceTopic, null));
     }
 
     private PurchaseSagaContextDto loadSagaContext(IntegrationEventDto event) {
-        Long orderId = Long.valueOf(event.aggregateId());
+        String aggregateId = event.aggregateId();
+        Long orderId = Long.valueOf(aggregateId);
         OrderEntity orderEntity = this.orderRepository.findById(orderId).orElseThrow();
         PurchaseSagaEntity purchaseSagaEntity = this.purchaseSagaRepository.findByOrderId(orderId).orElseThrow();
 
